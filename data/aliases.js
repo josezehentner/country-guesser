@@ -39,6 +39,7 @@ export const ALIASES = {
   KP: ['Demokratische Volksrepublik Korea', 'Nord-Korea'],
   KR: ['Republik Korea', 'Süd-Korea'],
   LC: ['Saint Lucia', 'Sankt Lucia'],
+  MD: ['Moldawien', 'Moldau', 'Moldova'],
   MF: ['Saint-Martin'],
   MH: ['Marshall-Inseln'],
   MK: ['Mazedonien'],
