@@ -255,18 +255,31 @@ test('start and end that fit on one side of the globe are shown together', async
 
 test('start and end too far apart are shown one after the other', async ({ page }) => {
   await open(page);
-  await play(page, 'PT', 'CN');
+  // Starts the round and reads the view in one call to the page, so that on a busy
+  // machine the globe cannot leave the end before the test has looked at it.
+  const first = await page.evaluate(() => {
+    document.querySelector('#prompt').routeTestApi.play('PT', 'CN');
+    const api = document.querySelector('#map').mapTestApi;
+    return { view: api.view(), touring: api.touring() };
+  });
   const [pt, cn] = [await mapApi(page, 'centerOf', 'PT'), await mapApi(page, 'centerOf', 'CN')];
   // The end first, then the start, where the player begins.
-  expectCenter(await mapApi(page, 'view'), cn);
-  expect(await mapApi(page, 'touring')).toBe(true);
-  await expect.poll(() => mapApi(page, 'touring'), { timeout: 5000 }).toBe(false);
+  expectCenter(first.view, cn);
+  expect(first.touring).toBe(true);
+  await expect.poll(() => mapApi(page, 'touring'), { timeout: 10000 }).toBe(false);
   expectCenter(await mapApi(page, 'view'), pt);
-  // "Ziel & Start" shows them again, in the same order.
-  await mapApi(page, 'lookAt', [-100, -40], 1);
-  await page.click('#recenter-btn');
-  expectCenter(await mapApi(page, 'view'), cn);
-  await expect.poll(async () => near(await mapApi(page, 'view'), pt), { timeout: 5000 }).toBe(true);
+  // "Ziel & Start" shows them again, in the same order. Clicked and read in one call too.
+  await expect(page.locator('#recenter-btn')).toBeVisible();
+  await expect(page.locator('#recenter-btn')).toBeEnabled();
+  const again = await page.evaluate(() => {
+    const api = document.querySelector('#map').mapTestApi;
+    api.lookAt([-100, -40], 1);
+    document.querySelector('#recenter-btn').click();
+    return { view: api.view(), touring: api.touring() };
+  });
+  expectCenter(again.view, cn);
+  expect(again.touring).toBe(true);
+  await expect.poll(async () => near(await mapApi(page, 'view'), pt), { timeout: 10000 }).toBe(true);
 });
 
 test.describe('with motion', () => {
