@@ -35,6 +35,9 @@ const accepted = [
   ['Färöer', 'FO'],
   ['Falkland', 'FK'],
   ['Deutschlnd', 'DE'],
+  ['Moldawien', 'MD'],
+  ['Moldau', 'MD'],
+  ['Moldova', 'MD'],
 ];
 for (const [input, code] of accepted) {
   test(`accepts "${input}" for ${code}`, () => assert.equal(isCorrectAnswer(input, code), true));
